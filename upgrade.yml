@@ -4,6 +4,7 @@
   gather_facts: false
   tags: slurm-convert
   vars:
+    #slurmupgrade_base_distro:
     # slurmupgrade_intermediate_ver:
     slurmupgrade_ctld_marker: "{{ appliances_state_dir }}/slurm-{{ slurmupgrade_intermediate_ver }}-ctld-converted"
     slurmupgrade_dbd_marker: "{{ appliances_state_dir }}/slurm-{{ slurmupgrade_intermediate_ver }}-dbd-converted"

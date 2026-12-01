@@ -1,4 +1,5 @@
-FROM quay.io/rockylinux/rockylinux:8
+ARG BASE_DISTRO
+FROM quay.io/rockylinux/rockylinux:${BASE_DISTRO}
 
 # Repo paths under https://ark.stackhpc.com/pulp/content/OpenHPC/
 ARG OHPC_REPO_URL
@@ -15,8 +16,10 @@ RUN --mount=type=secret,id=ark_username --mount=type=secret,id=ark_password \
            DNF_VAR_ARK_PASSWORD="$(cat /run/secrets/ark_password)" \
            DNF_VAR_OHPC_REPO_URL="$OHPC_REPO_URL" \
            DNF_VAR_OHPC_UPDATE_URL="$OHPC_UPDATE_URL" && \
+    . /etc/os-release && \
+    case "${VERSION_ID%%.*}" in 8) extra_repo=powertools ;; *) extra_repo=crb ;; esac && \
     dnf install -y epel-release dnf-plugins-core && \
-    dnf config-manager --set-enabled powertools && \
+    dnf config-manager --set-enabled "$extra_repo" && \
     dnf install -y \
       iproute \
       ohpc-slurm-server \
