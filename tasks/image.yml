@@ -1,3 +1,13 @@
+  - name: Check OpenHPC repo URLs match base distro
+    ansible.builtin.assert:
+      that:
+        - ('EL_' ~ slurmupgrade_base_distro) in slurmupgrade_ohpc_repo_url
+        - ('EL_' ~ slurmupgrade_base_distro) in slurmupgrade_ohpc_update_url
+      fail_msg: "OpenHPC repo URLs don't match base distro {{ slurmupgrade_base_distro }}"
+    delegate_to: localhost
+    become: false
+    run_once: true
+
   - name: Build container image
     containers.podman.podman_image:
       name: "{{ slurmupgrade_image_name }}"
@@ -10,6 +20,7 @@
           --build-arg OHPC_REPO_URL={{ slurmupgrade_ohpc_repo_url }}
           --build-arg OHPC_UPDATE_URL={{ slurmupgrade_ohpc_update_url }}
           --build-arg SLURM_VERSION={{ slurmupgrade_intermediate_ver }}
+          --build-arg BASE_DISTRO={{ slurmupgrade_base_distro }}
           --runtime crun
     environment:
       ARK_USERNAME: "{{ ark_username }}"
